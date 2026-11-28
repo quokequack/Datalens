@@ -34,6 +34,10 @@ class DataAnalyzer:
             statistics[str(column)] = {}
 
             for metric, value in summary[column].items():
+                if pd.isna(value):
+                    statistics[str(column)][metric] = None
+                    continue
+
                 number = float(value)
 
                 statistics[str(column)][metric] = (
