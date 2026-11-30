@@ -32,18 +32,22 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 
 
 async def request_validation_exception_handler(request: Request, exc: RequestValidationError):
-    option_errors = [
-        error for error in exc.errors()
-        if error["loc"][:2] == ("body", "options")
-    ]
-    if option_errors:
+    for field, code, message in (
+        ("options", "invalid_options", "Configuração de importação inválida."),
+        ("query", "invalid_query", "Consulta inválida."),
+    ):
+        field_errors = [
+            error for error in exc.errors() if error["loc"][:2] == ("body", field)
+        ]
+        if not field_errors:
+            continue
         problems = []
-        for error in option_errors[:3]:
-            field = ".".join(str(part) for part in error["loc"][2:]) or "options"
-            problems.append(f"{field}: {error['msg']}")
+        for error in field_errors[:3]:
+            location = ".".join(str(part) for part in error["loc"][2:]) or field
+            problems.append(f"{location}: {error['msg']}")
         error = ErrorResponse(
-            detail="Configuração de importação inválida. " + "; ".join(problems),
-            code="invalid_options",
+            detail=message + " " + "; ".join(problems),
+            code=code,
         )
         return JSONResponse(status_code=422, content=error.model_dump())
 

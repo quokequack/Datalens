@@ -1,12 +1,21 @@
 import math
 import pandas as pd
 
+from app.metrics import numeric_aggregate
+
+
 class DataAnalyzer:
     def analyze(self, df: pd.DataFrame) -> dict:
         return {
             "total_registros": len(df),
             "total_colunas": len(df.columns),
             "nulos_por_coluna": self._count_nulls(df),
+            "preenchidos_por_coluna": {
+                str(column): int(df[column].notna().sum()) for column in df.columns
+            },
+            "distintos_por_coluna": {
+                str(column): int(df[column].nunique(dropna=True)) for column in df.columns
+            },
             "duplicados": self._count_duplicates(df),
             "estatisticas": self._numeric_statistics(df)
         }
@@ -43,4 +52,6 @@ class DataAnalyzer:
                 statistics[str(column)][metric] = (
                     number if math.isfinite(number) else None
                 )
+            statistics[str(column)]["sum"] = numeric_aggregate(numeric_df[column], "sum")
+            statistics[str(column)]["median"] = numeric_aggregate(numeric_df[column], "median")
         return statistics

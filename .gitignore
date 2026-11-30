@@ -1,3 +1,6 @@
 .env
 .env__pycache__/
 *.pyc
+node_modules/
+test-results/
+playwright-report/

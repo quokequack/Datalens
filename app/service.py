@@ -6,13 +6,20 @@ from pandas.errors import EmptyDataError
 
 from app.analyzer import DataAnalyzer
 from app.reader import ImportedData, SpreadsheetReader
-from app.schemas import ImportInfo, ImportOptions, ImportWarning
+from app.query import QueryEngine
+from app.schemas import ImportInfo, ImportOptions, ImportWarning, QueryOptions
 
 
 class AnalysisService:
-    def __init__(self, reader: SpreadsheetReader, analyzer: DataAnalyzer):
+    def __init__(
+        self,
+        reader: SpreadsheetReader,
+        analyzer: DataAnalyzer,
+        query_engine: QueryEngine | None = None,
+    ):
         self.reader = reader
         self.analyzer = analyzer
+        self.query_engine = query_engine or QueryEngine()
 
     def analyze_file(self, file_path: str | Path, options: ImportOptions | None = None) -> dict:
         if options is None:
@@ -35,14 +42,27 @@ class AnalysisService:
         return self._analyze(dataframe)
 
     def analyze_upload(
-        self, content: bytes, filename: str, options: ImportOptions | None = None
+        self,
+        content: bytes,
+        filename: str,
+        options: ImportOptions | None = None,
+        query: QueryOptions | None = None,
     ) -> dict:
         options = options or ImportOptions()
         imported = self.reader.import_bytes(content, filename, options)
-        return {
-            "analysis": self._analyze(imported.dataframe),
+        self._require_records(imported.dataframe)
+        dataframe = imported.dataframe
+        execution = None
+        if query is not None:
+            execution = self.query_engine.execute(dataframe, query)
+            dataframe = execution.dataframe
+        result = {
+            "analysis": self.analyzer.analyze(dataframe),
             "import_info": self._import_info(imported, filename, options),
         }
+        if execution is not None:
+            result["query_result"] = execution.result
+        return result
 
     def preview_bytes(
         self,
@@ -107,7 +127,10 @@ class AnalysisService:
         ).model_dump()
 
     def _analyze(self, dataframe: pd.DataFrame) -> dict:
+        self._require_records(dataframe)
+        return self.analyzer.analyze(dataframe)
+
+    @staticmethod
+    def _require_records(dataframe: pd.DataFrame) -> None:
         if dataframe.empty:
             raise EmptyDataError("O arquivo precisa conter pelo menos um registro.")
-
-        return self.analyzer.analyze(dataframe)

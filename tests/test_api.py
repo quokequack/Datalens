@@ -69,7 +69,10 @@ class TestAnalysisAPI:
         assert result["total_registros"] == 2
         assert result["total_colunas"] == 2
         assert result["nulos_por_coluna"] == {"name": 0, "age": 0}
+        assert result["preenchidos_por_coluna"] == {"name": 2, "age": 2}
+        assert result["distintos_por_coluna"] == {"name": 2, "age": 2}
         assert result["duplicados"] == 0
+        assert response.json()["query_result"] is None
         assert result["estatisticas"]["age"] == {
             "count": 2.0,
             "mean": 25.0,
@@ -79,6 +82,8 @@ class TestAnalysisAPI:
             "50%": 25.0,
             "75%": 27.5,
             "max": 30.0,
+            "sum": 50.0,
+            "median": 25.0,
         }
 
     def test_reject_invalid_extension(self):
@@ -200,6 +205,8 @@ class TestAnalysisAPI:
                 "total_registros": 7,
                 "total_colunas": 1,
                 "nulos_por_coluna": {"name": 0},
+                "preenchidos_por_coluna": {"name": 7},
+                "distintos_por_coluna": {"name": 7},
                 "duplicados": 0,
                 "estatisticas": {},
             },
@@ -247,7 +254,8 @@ class TestAnalysisAPI:
         analysis_ref = success["properties"]["analysis"]["$ref"]
         analysis = components[analysis_ref.rsplit("/", 1)[-1]]
         assert set(analysis["required"]) == {
-            "total_registros", "total_colunas", "nulos_por_coluna", "duplicados", "estatisticas"
+            "total_registros", "total_colunas", "nulos_por_coluna",
+            "preenchidos_por_coluna", "distintos_por_coluna", "duplicados", "estatisticas"
         }
 
         for status_code in ("400", "413", "422"):

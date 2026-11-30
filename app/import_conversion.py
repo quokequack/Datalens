@@ -58,7 +58,9 @@ def _numbers(values: pd.Series, options: ImportOptions) -> pd.Series:
             value = value.replace(options.decimal, ".")
         return value
 
-    return pd.to_numeric(values.map(normalize), errors="coerce")
+    return pd.to_numeric(
+        values.map(normalize), errors="coerce", dtype_backend="numpy_nullable"
+    )
 
 
 def _dates(values: pd.Series, options: ImportOptions) -> pd.Series:

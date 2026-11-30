@@ -242,7 +242,7 @@ def test_all_invalid_numeric_values_remain_null_with_undefined_statistics(client
     assert result["nulos_por_coluna"]["amount"] == 2
     statistics = result["estatisticas"]["amount"]
     assert statistics.pop("count") == 0
-    assert set(statistics) == {"mean", "std", "min", "25%", "50%", "75%", "max"}
+    assert set(statistics) == {"mean", "std", "min", "25%", "50%", "75%", "max", "sum", "median"}
     assert all(value is None for value in statistics.values())
     assert body["import_info"] == analysis.json()["import_info"]
 

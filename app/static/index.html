@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Envie uma planilha, confira os dados e calcule indicadores, filtros e agrupamentos com o DataLens.">
+  <title>DataLens — análise de planilhas</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/vendor/epilogue-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="DataLens, início">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 4h22v24H5zM5 13h22M14 13v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 23h4M19 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      DataLens
+    </a>
+    <p class="header-description">Análise de planilhas</p>
+    <p class="format-note">CSV e Excel <span>até 5 MB</span></p>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <nav aria-label="Etapas da análise">
+        <ol class="step-list">
+          <li><button type="button" data-step="upload" aria-current="step"><span>Arquivo</span><small>Escolha uma planilha</small></button></li>
+          <li><button type="button" data-step="preview" disabled><span>Conferir leitura</span><small>Colunas e tipos de dados</small></button></li>
+          <li><button type="button" data-step="query" disabled><span>Analisar</span><small>Filtros e cálculos</small></button></li>
+          <li><button type="button" data-step="results" disabled><span>Resultados</span><small>Visualize e baixe</small></button></li>
+        </ol>
+      </nav>
+      <section id="file-card" class="file-card" aria-labelledby="file-card-title" hidden>
+        <h2 id="file-card-title">Arquivo atual</h2>
+        <p id="file-name" class="file-name"></p>
+        <p id="file-size" class="secondary"></p>
+        <button type="button" id="change-file" class="text-button">Trocar arquivo</button>
+        <button type="button" id="reset-session" class="text-button">Limpar consulta</button>
+      </section>
+      <p class="session-note">O arquivo é enviado para processamento. A consulta não é salva no histórico; ao recarregar, envie novamente.</p>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <div id="status" class="status-line" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span><span id="status-message"></span></div>
+      <section id="alert" class="alert" role="alert" tabindex="-1" hidden>
+        <div><h2>Não foi possível continuar</h2><p id="alert-message"></p></div>
+        <button type="button" id="dismiss-alert" class="text-button">Fechar mensagem</button>
+      </section>
+
+      <section data-pane="upload" aria-labelledby="upload-title">
+        <div class="intro">
+          <div class="intro-copy"><h1 id="upload-title" tabindex="-1">Os números da sua planilha,<br><span>à vista.</span></h1>
+          <p>Envie um arquivo, confira a leitura e escolha o que calcular.</p></div>
+          <svg class="intro-art" viewBox="0 0 280 210" aria-hidden="true">
+            <ellipse cx="148" cy="109" rx="112" ry="96" fill="#8B9D83" opacity=".45"/>
+            <rect x="62" y="28" width="156" height="160" rx="22" fill="#B08B6E"/>
+            <rect x="46" y="18" width="156" height="160" rx="22" fill="#E8DCC7" stroke="#3B563F" stroke-width="2"/>
+            <rect x="66" y="40" width="116" height="24" rx="8" fill="#3B563F"/>
+            <path d="M66 84h116M66 110h116M66 136h116M103 76v75M145 76v75" fill="none" stroke="#B4BEA0" stroke-width="2"/>
+            <rect x="111" y="89" width="26" height="13" rx="5" fill="#8B9D83"/>
+            <rect x="153" y="115" width="26" height="13" rx="5" fill="#C66B3D"/>
+            <circle cx="213" cy="157" r="34" fill="#606C38"/>
+            <path d="m199 157 10 10 18-21" fill="none" stroke="#E8DCC7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div id="drop-zone" class="drop-zone">
+          <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M9 30v10h30V30M24 32V7m-9 9 9-9 9 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <h2>Comece pela sua planilha</h2>
+          <p>Arraste o arquivo para cá ou selecione no seu dispositivo.</p>
+          <label class="button primary file-button">Selecionar planilha<input id="file-input" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Selecionar planilha"></label>
+          <p class="secondary">CSV ou Excel (.xlsx), até 5 MB.</p>
+        </div>
+        <div class="capabilities">
+          <p><strong>Confira os dados</strong><span>Escolha a aba, o cabeçalho e os tipos de coluna.</span></p>
+          <p><strong>Faça seus cálculos</strong><span>Conte, some e compare por categoria ou período.</span></p>
+          <p><strong>Leve os resultados</strong><span>Baixe tabelas em CSV ou a análise completa em JSON.</span></p>
+        </div>
+      </section>
+
+      <section data-pane="preview" aria-labelledby="preview-title" hidden>
+        <div class="pane-heading"><h1 id="preview-title" tabindex="-1">Confira a leitura.</h1><p>Confirme se as colunas e os valores foram reconhecidos como você espera.</p></div>
+        <form id="import-form">
+          <fieldset id="import-settings" class="plain-fieldset">
+            <legend class="sr-only">Configurações de leitura da planilha</legend>
+            <div class="reading-controls">
+              <div id="sheet-field" class="field" hidden><label for="sheet-name">Aba</label><select id="sheet-name"></select></div>
+              <div class="field"><label for="header-row">Linha do cabeçalho</label><input id="header-row" type="number" value="1" min="1" step="1" required><label class="checkbox-label"><input id="has-header" type="checkbox" checked>Usar uma linha de cabeçalho</label></div>
+              <div class="field"><label for="date-format">Formato das datas</label><select id="date-format"><option value="">Automático (formato ISO)</option><option value="%d/%m/%Y">Dia/mês/ano — 27/11/2026</option><option value="%d/%m/%Y %H:%M:%S">Dia/mês/ano com hora</option><option value="%Y-%m-%d">Ano-mês-dia — 2026-11-27</option><option value="custom">Outro formato</option></select><div id="custom-date-field" hidden><label for="custom-date-format">Formato personalizado</label><input id="custom-date-format" type="text" placeholder="%d/%m/%Y" maxlength="100"><small>%d: dia, %m: mês, %Y: ano.</small></div></div>
+            </div>
+            <details class="reading-options" open>
+              <summary>Separadores e codificação</summary>
+              <div class="reading-controls">
+                <div class="field csv-setting"><label for="separator">Separador das colunas</label><select id="separator"><option value=",">Vírgula (,)</option><option value=";">Ponto e vírgula (;)</option><option value="tab">Tabulação</option><option value="|">Barra vertical (|)</option></select></div>
+                <div class="field csv-setting"><label for="encoding">Codificação do arquivo</label><select id="encoding"><option value="utf-8-sig">UTF-8 (padrão)</option><option value="utf-8">UTF-8 sem BOM</option><option value="cp1252">Windows-1252</option><option value="latin-1">Latin-1</option></select></div>
+                <div class="field"><label for="decimal">Separador decimal</label><select id="decimal"><option value=".">Ponto — 1234.56</option><option value=",">Vírgula — 1234,56</option></select></div>
+                <div class="field"><label for="thousands">Separador de milhar</label><select id="thousands"><option value="">Sem separador</option><option value=".">Ponto — 1.234</option><option value=",">Vírgula — 1,234</option><option value=" ">Espaço — 1 234</option></select></div>
+              </div>
+            </details>
+            <p id="reading-dirty" class="notice" role="status" hidden>As opções mudaram. Atualize a prévia para conferir os novos valores.</p>
+            <div class="section-heading"><h2>Prévia dos dados</h2><p id="preview-caption" class="secondary"></p></div>
+            <p class="field-help">Os seletores abaixo permitem corrigir o tipo de cada coluna. Use Texto para preservar códigos e identificadores.</p>
+            <div id="preview-table-region" class="table-scroll" role="region" aria-label="Prévia dos dados" tabindex="0"><p class="empty-inline">Aguarde a leitura do arquivo ou ajuste as opções e atualize a prévia.</p></div>
+            <p data-scroll-help="preview-table-region" class="field-help" hidden>Deslize a tabela na horizontal para ver todas as colunas.</p>
+            <div id="preview-warnings" class="warnings-region"></div>
+            <div class="actions"><button id="refresh-preview" type="submit" class="button secondary-button">Atualizar prévia</button><button id="confirm-reading" type="button" class="button primary" disabled>Usar esta leitura</button></div>
+          </fieldset>
+        </form>
+      </section>
+
+      <section data-pane="query" aria-labelledby="query-title" hidden>
+        <div class="pane-heading"><h1 id="query-title" tabindex="-1">Escolha o que calcular.</h1><p id="query-caption"></p></div>
+        <form id="query-form">
+          <fieldset id="query-controls" class="plain-fieldset">
+            <legend class="sr-only">Configuração dos cálculos</legend>
+            <section class="editor-section" aria-labelledby="columns-title"><div class="section-heading"><h2 id="columns-title">Colunas da análise</h2><button id="select-all-columns" type="button" class="text-button">Selecionar todas</button></div><div id="column-selection" class="column-selection"></div><p id="column-selection-message" class="field-help" role="status"></p></section>
+            <section class="editor-section" aria-labelledby="groups-title"><div class="section-heading"><div><h2 id="groups-title">Agrupar resultados</h2><p class="field-help">Compare categorias ou acompanhe uma coluna de data por período.</p></div><button id="add-group" type="button" class="button secondary-button">Adicionar agrupamento</button></div><div id="group-rows" class="builder-rows"></div><p id="no-groups" class="empty-inline">Sem agrupamento: os cálculos usam todos os registros selecionados.</p><label class="checkbox-label"><input id="include-null-groups" type="checkbox" checked>Incluir grupo para valores ausentes</label></section>
+            <section class="editor-section" aria-labelledby="metrics-title"><div class="section-heading"><h2 id="metrics-title">Cálculos</h2><button id="add-metric" type="button" class="button secondary-button">Adicionar cálculo</button></div><div id="metric-rows" class="builder-rows"></div></section>
+            <details class="editor-section" id="filters-details"><summary>Filtrar registros <span id="filter-count" class="secondary"></span></summary><p class="field-help">Todos os filtros são aplicados juntos. O resultado inclui apenas os registros que atendem a cada condição.</p><div id="filter-rows" class="builder-rows"></div><button id="add-filter" type="button" class="button secondary-button">Adicionar filtro</button></details>
+            <div class="actions"><button id="back-to-reading" type="button" class="button secondary-button">Voltar à leitura</button><button id="run-analysis" type="submit" class="button primary">Calcular resultados</button></div>
+          </fieldset>
+        </form>
+      </section>
+
+      <section data-pane="results" aria-labelledby="results-title" hidden>
+        <div class="pane-heading results-heading"><div><h1 id="results-title" tabindex="-1">Seus resultados.</h1><p id="results-caption"></p></div><button id="edit-query" type="button" class="button secondary-button">Editar consulta</button></div>
+        <div id="result-kpis" class="kpi-grid"></div>
+        <div id="result-query-summary" class="query-summary"></div>
+        <div id="result-empty" class="notice" hidden>Nenhum registro atende aos filtros. Edite a consulta para ampliar a seleção.</div>
+        <section class="metrics-section" aria-labelledby="metrics-summary-title"><div class="section-heading"><h2 id="metrics-summary-title">Cálculos da seleção</h2></div><div id="global-metrics" class="metric-grid"></div></section>
+        <div id="dashboard-grid" class="dashboard-grid">
+          <section class="chart-card main-chart-card" aria-labelledby="chart-title">
+            <div class="card-heading"><div><h2 id="chart-title">Comparação dos grupos</h2><p id="chart-description" class="field-help">Explore a medida escolhida em cada grupo.</p></div><div id="chart-metric-field" class="field compact-field"><label for="chart-metric">Medida do gráfico</label><select id="chart-metric"></select></div></div>
+            <div id="chart-region"></div>
+          </section>
+          <section class="chart-card composition-card" aria-labelledby="composition-title">
+            <div class="card-heading"><div><h2 id="composition-title">Participação dos grupos</h2><p id="composition-description" class="field-help">Distribuição dos registros da seleção.</p></div></div>
+            <div id="composition-chart-region"></div>
+          </section>
+          <section id="column-chart-card" class="chart-card column-chart-card" aria-labelledby="column-chart-title" hidden>
+            <div class="card-heading"><div><h2 id="column-chart-title">Preenchimento das colunas</h2><p class="field-help">Valores preenchidos e ausentes, depois dos filtros.</p></div></div>
+            <div id="column-chart-region"></div>
+          </section>
+        </div>
+        <section class="data-card"><div class="section-heading"><h2 id="result-table-title">Tabela de resultados</h2><div class="download-actions"><button id="download-csv" type="button" class="button secondary-button">Baixar CSV</button><button id="download-json" type="button" class="button secondary-button">Baixar JSON</button></div></div><p id="results-table-caption" class="secondary"></p><div id="results-table-region" class="table-scroll" role="region" aria-label="Tabela de resultados" tabindex="0"></div><p data-scroll-help="results-table-region" class="field-help" hidden>Deslize a tabela na horizontal para ver todas as colunas.</p><div id="table-pagination" class="pagination" hidden><button id="previous-page" type="button" class="text-button">Anterior</button><p id="page-caption" aria-live="polite"></p><button id="next-page" type="button" class="text-button">Próxima</button></div><p class="field-help">Os downloads incluem todos os resultados da consulta. O JSON também inclui os filtros, os cálculos e os avisos de leitura.</p></section>
+        <details class="quality-section data-card"><summary>Qualidade dos dados selecionados</summary><div id="quality-table" class="table-scroll" role="region" aria-label="Qualidade dos dados" tabindex="0"></div></details>
+        <div id="results-warnings" class="warnings-region"></div>
+      </section>
+      <noscript><p class="alert">Ative o JavaScript para enviar uma planilha e visualizar os resultados.</p></noscript>
+      <footer class="site-footer">DataLens <span>Da leitura da planilha aos resultados.</span></footer>
+    </main>
+  </div>
+</body>
+</html>

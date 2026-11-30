@@ -7,12 +7,14 @@ from pydantic import Json
 from app.dependencies import get_analysis_service
 from app.errors import APIError
 from app.reader import ImportReadError
+from app.query import QueryError
 from app.schemas import (
     AnalysisResponse,
     ErrorResponse,
     HealthResponse,
     ImportOptions,
     PreviewResponse,
+    QueryOptions,
 )
 from app.service import AnalysisService
 
@@ -27,6 +29,10 @@ ImportFile = Annotated[
 OptionsForm = Annotated[
     Json[ImportOptions] | None,
     Form(description="Configuração de importação como objeto JSON. Omitir para usar os padrões."),
+]
+QueryForm = Annotated[
+    Json[QueryOptions] | None,
+    Form(description="Consulta quantitativa como objeto JSON: colunas, filtros, grupos e métricas."),
 ]
 AnalysisDependency = Annotated[AnalysisService, Depends(get_analysis_service)]
 
@@ -49,6 +55,16 @@ IMPORT_ERROR_RESPONSES = {
         ),
     },
 }
+ANALYSIS_ERROR_RESPONSES = {
+    **IMPORT_ERROR_RESPONSES,
+    422: {
+        "model": ErrorResponse,
+        "description": (
+            IMPORT_ERROR_RESPONSES[422]["description"]
+            + " Consulta inválida ou operação incompatível com os dados (invalid_query)."
+        ),
+    },
+}
 
 
 @router.get("/health", response_model=HealthResponse, tags=["system"])
@@ -61,14 +77,15 @@ def health():
     response_model=AnalysisResponse,
     summary="Analisar um arquivo CSV ou Excel",
     tags=["analyses"],
-    responses=IMPORT_ERROR_RESPONSES,
+    responses=ANALYSIS_ERROR_RESPONSES,
 )
 def create_analysis(
     file: ImportFile,
     service: AnalysisDependency,
     options: OptionsForm = None,
+    query: QueryForm = None,
 ):
-    return _process_upload(file, options, service)
+    return _process_upload(file, options, service, query=query)
 
 
 @router.post(
@@ -98,6 +115,7 @@ def _process_upload(
     service: AnalysisService,
     *,
     preview_limit: int | None = None,
+    query: QueryOptions | None = None,
 ) -> dict:
     if not file.filename or not file.filename.lower().endswith((".csv", ".xlsx")):
         raise APIError(400, "invalid_file_type", "O arquivo precisa ser CSV ou Excel (.xlsx).")
@@ -111,9 +129,14 @@ def _process_upload(
     options = options or ImportOptions()
     try:
         if preview_limit is None:
-            result = service.analyze_upload(content, file.filename, options)
+            if query is None:
+                result = service.analyze_upload(content, file.filename, options)
+            else:
+                result = service.analyze_upload(content, file.filename, options, query)
         else:
             result = service.preview_bytes(content, file.filename, options, preview_limit)
+    except QueryError as exc:
+        raise APIError(422, "invalid_query", str(exc)) from exc
     except ImportReadError as exc:
         raise APIError(422, exc.code, str(exc)) from exc
     except EmptyDataError as exc:
