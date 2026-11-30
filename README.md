@@ -28,16 +28,25 @@ Para executar os testes:
 4. Calcule para visualizar indicadores, gráficos e tabelas. Use **Editar consulta** para refazer a seleção ou **Trocar arquivo** para começar outra leitura.
 5. Baixe o CSV com a tabela de resultados completa, incluindo todas as páginas, ou o JSON com os resultados, a consulta efetiva e os avisos de importação.
 
-A prévia mostra até 20 linhas. As contagens e os avisos consideram o arquivo completo. Os gráficos comparam grupos por barras ou períodos por linhas; a quantidade mostrada é indicada no próprio gráfico e todos os grupos continuam disponíveis na tabela e nos downloads. As tabelas de resultados têm páginas de 50 linhas.
+A prévia mostra até 20 linhas. As contagens e os avisos consideram o arquivo completo. O dashboard usa Chart.js com tooltips e gráficos responsivos; a quantidade mostrada é indicada no próprio gráfico e todos os grupos continuam disponíveis na tabela e nos downloads. As tabelas de resultados têm páginas de 50 linhas.
+
+O painel de resultados apresenta:
+
+- **Comparação:** barras por categoria ou linhas por período, usando a medida escolhida. Sem agrupamento, o painel mostra valores preenchidos e ausentes por coluna.
+- **Participação:** gráfico de rosca pela quantidade de registros dos grupos, com a mesma base de percentuais da consulta. Os cinco maiores grupos aparecem individualmente e os demais são somados em **Outros**. Sem agrupamento, a rosca mostra o preenchimento de todas as células selecionadas.
+- **Preenchimento das colunas:** barras empilhadas para os valores preenchidos e ausentes nas primeiras 12 colunas; a tabela de qualidade mantém todas as colunas.
+
+Os tooltips usam os valores originais, inclusive inteiros grandes. Os gráficos incluem nomes acessíveis e alternativas textuais, e respeitam a preferência por movimento reduzido. Trocar de consulta destrói os gráficos anteriores antes de criar os novos.
 
 O CSV usa UTF-8 com BOM, ponto e vírgula entre colunas e vírgula decimal. Textos que poderiam ser executados como fórmulas ao abrir a planilha recebem um prefixo de texto literal na exportação; o JSON mantém os valores originais. Inteiros grandes são preservados na leitura da resposta e nos downloads.
 
 Mudanças na leitura ou na consulta invalidam os resultados anteriores e desabilitam seus downloads até um novo cálculo. O arquivo fica em memória na aba durante a consulta e é reenviado para processamento quando necessário. A interface não usa armazenamento local ou histórico de arquivos; recarregar a página limpa a consulta.
 
-A interface é servida pelo próprio FastAPI em `/`, com arquivos em `/static`, sem compilação ou dependências de frontend em tempo de execução. Node.js 20 ou superior é necessário apenas para as ferramentas de teste:
+A interface é servida pelo próprio FastAPI em `/`, com arquivos em `/static`, sem compilação. O Chart.js e a fonte Epilogue estão incluídos em `app/static/vendor`, com suas licenças, e são servidos pelo projeto sem CDN. Node.js 20 ou superior é necessário para atualizar esses assets e executar as ferramentas de teste:
 
 ```sh
 npm ci
+npm run vendor:assets
 npx playwright install chromium
 npm run test:frontend
 npm run test:browser

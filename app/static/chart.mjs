@@ -3,7 +3,7 @@ import { formatValue } from "./data.mjs";
 import { comparisonModel, compositionModel, qualityModel } from "./chart-data.mjs";
 
 const Chart = globalThis.Chart;
-const FONT = 'Epilogue, "Helvetica Neue", Helvetica, Arial, sans-serif';
+const FONT = 'Epilogue, "Trebuchet MS", sans-serif';
 const COLORS = {
   forest: "#3B563F", dark: "#293B2F", sage: "#8B9D83", moss: "#606C38",
   clay: "#B08B6E", terracotta: "#C66B3D", ochre: "#C08E3A",

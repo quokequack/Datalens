@@ -10,7 +10,7 @@
   --accent: #3B563F;
   --forest: #293B2F;
   --text: #29382B;
-  --muted: #58664D;
+  --muted: #4E5C45;
   --line: #BAC1A6;
   --page: #D2DBC7;
   --panel: #E8DCC7;
@@ -163,7 +163,7 @@ td.numeric { font-variant-numeric: tabular-nums; text-align: right; }
 .kpi .kpi-note { font-size: .875rem; font-weight: 400; }
 .query-summary { font-size: .875rem; margin-bottom: 1.25rem; }
 .query-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
-.query-pill { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .75rem; border-radius: 16px; color: var(--forest); background: #C3CBB1; font-size: .875rem; }
+.query-pill { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding: .4rem .75rem; border-radius: 16px; color: var(--forest); background: #C3CBB1; font-size: .875rem; }
 .query-details { margin: .5rem 0 0; color: var(--muted); }
 .query-details summary { display: inline-block; padding: .5rem 0; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
 .query-details p + p { margin-top: .4rem; }
@@ -186,10 +186,10 @@ td.numeric { font-variant-numeric: tabular-nums; text-align: right; }
 .chart-empty { display: flex; align-items: center; justify-content: center; min-height: 240px; padding: 1rem; text-align: center; }
 .chart-legend { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .7rem; }
 .chart-legend li { display: flex; align-items: center; gap: .55rem; min-width: 0; font-size: .875rem; }
-.chart-legend .legend-swatch { width: 11px; height: 11px; border-radius: 4px; flex-shrink: 0; }
-.chart-legend .legend-label { min-width: 0; overflow-wrap: anywhere; }
-.chart-legend .legend-value { margin-left: auto; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
-.chart-legend .legend-percent { color: var(--muted); white-space: nowrap; }
+.chart-legend-swatch { width: 11px; height: 11px; border-radius: 4px; flex-shrink: 0; }
+.chart-legend-label { min-width: 0; overflow-wrap: anywhere; }
+.chart-legend-value { margin-left: auto; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart-legend-percentage { color: var(--muted); white-space: nowrap; }
 .chart-legend-inline { display: flex; flex-wrap: wrap; gap: 1rem; }
 .data-card { margin-top: 1.25rem; }
 .data-card > .section-heading:first-child { margin-top: 0; }
@@ -244,12 +244,12 @@ td.numeric { font-variant-numeric: tabular-nums; text-align: right; }
   .brand { font-size: 1.3rem; gap: .5rem; }
   .brand-mark { width: 38px; height: 38px; border-radius: 14px; }
   .header-description { display: none; }
-  .format-note { font-size: .8rem; padding: .4rem .7rem; }
+  .format-note { font-size: .875rem; padding: .4rem .7rem; }
   .format-note span { display: block; margin-left: 0; }
   .workspace { padding: 0 .9rem; }
   .sidebar { border-radius: 18px; }
   .step-list .nav-icon { width: 18px; height: 18px; }
-  .step-list button > span { font-size: .8rem; }
+  .step-list button > span { font-size: .875rem; }
   .step-list button { padding: .6rem .15rem; border-radius: 12px; }
   .file-card { grid-template-columns: minmax(0, 1fr) auto; }
   .file-card #reset-session { grid-column: 2; grid-row: 2; }
@@ -274,7 +274,7 @@ td.numeric { font-variant-numeric: tabular-nums; text-align: right; }
   .actions .button { flex: 1; }
   .results-heading { flex-direction: column; }
   .kpi strong { font-size: 1.9rem; }
-  .kpi .kpi-note { font-size: .8rem; }
+  .kpi .kpi-note { font-size: .875rem; }
   .chart-card, .data-card { padding: 1rem; border-radius: 20px; }
   .chart-legend li { flex-wrap: wrap; }
   .download-actions { width: 100%; }
